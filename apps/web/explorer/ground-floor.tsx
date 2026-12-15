@@ -12,6 +12,7 @@ export type GroundFloorStatus = { state: 'loading' | 'ready' | 'error'; message?
 
 /** The source document is the map. React owns only the host; the source tree stays intact. */
 export function GroundFloor({
+  signageMode = false,
   onBounds,
   onStatus,
   places,
@@ -20,6 +21,7 @@ export function GroundFloor({
   originPoint,
   onSelect,
 }: {
+  signageMode?: boolean;
   onBounds: (bounds: Box) => void;
   onStatus: (status: GroundFloorStatus) => void;
   places: MapPlace[];
@@ -40,7 +42,9 @@ export function GroundFloor({
     onStatus({ state: 'loading' });
     async function load() {
       try {
-        const response = await fetch(prepared.url, { signal: controller.signal });
+        const response = await fetch(signageMode ? prepared.signageUrl : prepared.url, {
+          signal: controller.signal,
+        });
         if (!response.ok)
           throw new Error(`Ground Floor architecture could not be loaded (${response.status}).`);
         const raw = await response.text();
@@ -91,7 +95,7 @@ export function GroundFloor({
       container.replaceChildren();
       sourceRef.current = undefined;
     };
-  }, [onBounds, onStatus]);
+  }, [onBounds, onStatus, signageMode]);
   useEffect(() => {
     if (!sourceRef.current) return;
     updateDirectoryContent(sourceRef.current, 'l0', places);

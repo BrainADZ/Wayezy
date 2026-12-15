@@ -11,6 +11,10 @@ import { AdMode } from './AdMode';
 /** Reference kiosk UI backed by COMMAND's published content and device settings. */
 export default function ExplorerKiosk() {
   const { data, config, online, status } = useContent();
+  const signageMode = useMemo(
+    () => new URLSearchParams(window.location.search).get('signage') === '1',
+    [],
+  );
   const identity = useMemo(() => resolveDeviceIdentity(), []);
   const device =
     data?.devices.find((d) => d.id === identity.id) ??
@@ -114,7 +118,7 @@ export default function ExplorerKiosk() {
     );
   return (
     <div
-      className="reference-kiosk"
+      className={signageMode ? 'reference-kiosk is-signage' : 'reference-kiosk'}
       onPointerDownCapture={interact}
       onKeyDownCapture={interact}
       onWheelCapture={interact}
@@ -132,6 +136,7 @@ export default function ExplorerKiosk() {
           device={device}
           config={config}
           online={online}
+          signageMode={signageMode}
           onReturnToAd={attract}
         />
       )}

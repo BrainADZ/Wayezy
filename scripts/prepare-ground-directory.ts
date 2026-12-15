@@ -4,6 +4,7 @@ import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
 import model from '../packages/domain/reference/ground-floor-model.json';
+import { prepareSignageMap } from './prepare-signage-map';
 
 const source = await fs.readFile('public/maps/ground-floor-master.svg', 'utf8');
 const sourceHash = createHash('sha256').update(source).digest('hex');
@@ -111,6 +112,7 @@ try {
     JSON.stringify(result.graph, null, 2) + '\n',
   );
   const sha256 = createHash('sha256').update(result.svg).digest('hex');
+  const signageUrl = await prepareSignageMap(page, result.svg, 'ground');
   await fs.writeFile(
     'packages/domain/reference/ground-floor-prepared.json',
     JSON.stringify(
@@ -119,6 +121,7 @@ try {
         sourceSha256: sourceHash,
         sha256,
         url: `/maps/ground-floor-directory.svg?v=${sha256.slice(0, 12)}`,
+        signageUrl,
       },
       null,
       2,

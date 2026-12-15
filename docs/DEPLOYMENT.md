@@ -112,6 +112,10 @@ server {
    `chrome --kiosk --noerrdialogs --disable-session-crashed-bubble --autoplay-policy=no-user-gesture-required --app=https://wayfinding.example.com/?device=K-001`
 4. Recommended: portrait 1080×1920, touch overlay, OS auto-login, and screen sleep disabled.
 
+For low-powered signage players, open the kiosk as a full page with `/?device=K-001&signage=1`.
+Add `&signage=1` to the provisioning link to enable the same mode during provisioning. This uses a
+pre-rendered floor background while keeping shop selection, search, and directions interactive.
+
 Once loaded, a kiosk keeps working **offline**: the published directory is cached, the app shell and map code
 are cached by the service worker, and analytics queue until the network returns. QR hand-off needs a connection.
 

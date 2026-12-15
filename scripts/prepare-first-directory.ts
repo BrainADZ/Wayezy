@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
+import { prepareSignageMap } from './prepare-signage-map';
 
 const source = await fs.readFile(
   'public/maps/First Floor Plan- Grand View High Street.svg',
@@ -80,6 +81,7 @@ try {
   );
   await fs.writeFile('public/maps/first-floor-directory.svg.gz', gzipSync(result.svg));
   const sha256 = createHash('sha256').update(result.svg).digest('hex');
+  const signageUrl = await prepareSignageMap(page, result.svg, 'first');
   await fs.writeFile(
     'packages/domain/reference/first-floor-model.json',
     JSON.stringify({ ...result.model, sourceSha256, tenants: result.tenants }, null, 2) + '\n',
@@ -87,7 +89,12 @@ try {
   await fs.writeFile(
     'packages/domain/reference/first-floor-prepared.json',
     JSON.stringify(
-      { sourceSha256, sha256, url: `/maps/first-floor-directory.svg?v=${sha256.slice(0, 12)}` },
+      {
+        sourceSha256,
+        sha256,
+        url: `/maps/first-floor-directory.svg?v=${sha256.slice(0, 12)}`,
+        signageUrl,
+      },
       null,
       2,
     ) + '\n',

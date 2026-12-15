@@ -98,11 +98,16 @@ export async function createApp(context: AppContext, options: { serveClient?: bo
   }
 
   if (options.serveClient !== false) {
-    // The exact architectural vectors compress well. Prepare once at build time,
-    // then stream the negotiated asset without compressing it on every kiosk request.
+    // Serve precompressed maps without compressing them on every kiosk request.
     app.get(
-      ['/maps/ground-floor-directory.svg', '/maps/first-floor-directory.svg'],
+      [
+        '/maps/ground-floor-directory.svg',
+        '/maps/first-floor-directory.svg',
+        '/maps/ground-floor-signage.svg',
+        '/maps/first-floor-signage.svg',
+      ],
       (req, res, next) => {
+        res.vary('Accept-Encoding');
         const encoding = req.acceptsEncodings('br', 'gzip', 'identity');
         if (encoding !== 'br' && encoding !== 'gzip') return next();
         const file = path.join(
@@ -112,7 +117,6 @@ export async function createApp(context: AppContext, options: { serveClient?: bo
           `${path.basename(req.path)}.${encoding === 'br' ? 'br' : 'gz'}`,
         );
         if (!fs.existsSync(file)) return next();
-        res.vary('Accept-Encoding');
         res.type('image/svg+xml');
         res.setHeader('Content-Encoding', encoding);
         res.setHeader('Cache-Control', 'no-cache');

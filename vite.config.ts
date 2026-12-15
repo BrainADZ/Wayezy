@@ -30,18 +30,22 @@ function serviceWorker(): Plugin {
         .readdirSync(brandDir)
         .filter((name) => /\.(svg|png|jpe?g|webp|avif)$/i.test(name));
       const brands = brandFiles.map((name) => `/brand/logo/${encodeURIComponent(name)}`);
+      const directoryAssets = (['ground', 'first'] as const).map((floor) =>
+        JSON.parse(
+          fs.readFileSync(
+            new URL(`./packages/domain/reference/${floor}-floor-prepared.json`, import.meta.url),
+            'utf8',
+          ),
+        ) as { url: string; signageUrl: string },
+      );
       const precache = [
         '/manifest.webmanifest',
         '/favicon.svg',
         '/brand/way-ezy-mark.svg',
         '/icons/icon-192.png',
         '/icons/favicon-32.png',
-        JSON.parse(
-          fs.readFileSync(
-            new URL('./packages/domain/reference/ground-floor-prepared.json', import.meta.url),
-            'utf8',
-          ),
-        ).url,
+        directoryAssets[0].url,
+        ...directoryAssets.map(({ signageUrl }) => signageUrl),
         ...brands,
         ...files,
       ];

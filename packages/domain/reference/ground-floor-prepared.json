@@ -2,5 +2,6 @@
   "version": 2,
   "sourceSha256": "bd06eeae2e68e15a0d622bfb47054c4bd352ea3793d3df582cee326c7218e10a",
   "sha256": "1c68561134546cdde9f50b23ad027a1f32a4cbf30c6d8c71225b07de26ed32ee",
-  "url": "/maps/ground-floor-directory.svg?v=1c6856113454"
+  "url": "/maps/ground-floor-directory.svg?v=1c6856113454",
+  "signageUrl": "/maps/ground-floor-signage.svg?v=578f75f3cc49"
 }

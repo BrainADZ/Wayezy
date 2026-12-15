@@ -70,6 +70,7 @@ export function ExplorerMap({
   focusNodeId,
   onFullscreen,
   performanceMode = false,
+  signageMode = false,
   matchingIds,
   searchFocusId,
   navigationMode = false,
@@ -87,6 +88,7 @@ export function ExplorerMap({
   focusNodeId?: string;
   onFullscreen: () => void;
   performanceMode?: boolean;
+  signageMode?: boolean;
   matchingIds?: string[];
   searchFocusId?: string;
   navigationMode?: boolean;
@@ -262,7 +264,8 @@ export function ExplorerMap({
       target = constrainCamera(next),
       turn = normalizeBearing(target.bearing - from.bearing),
       started = performance.now();
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return commitCamera(target);
+    if (signageMode || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return commitCamera(target);
     const frame = (now: number) => {
       const progress = Math.min(1, (now - started) / duration),
         t = 1 - Math.pow(1 - progress, 3);
@@ -665,6 +668,7 @@ export function ExplorerMap({
                 >
                   {isFirst ? (
                     <FirstFloor
+                      signageMode={signageMode}
                       onStatus={setFirstStatus}
                       places={places}
                       selectedId={selectedId}
@@ -673,6 +677,7 @@ export function ExplorerMap({
                     />
                   ) : (
                     <GroundFloor
+                      signageMode={signageMode}
                       onBounds={setGroundBounds}
                       onStatus={setGroundStatus}
                       places={places}

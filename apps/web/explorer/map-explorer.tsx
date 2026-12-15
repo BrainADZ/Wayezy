@@ -68,11 +68,13 @@ export function MapExplorer({
   device,
   config,
   online,
+  signageMode = false,
 }: {
   data: Snapshot;
   device: Device;
   config: PublicConfig | null;
   online: boolean;
+  signageMode?: boolean;
   onReturnToAd: () => void;
 }) {
   const data = useMemo(() => groundPublicData(sourceData), [sourceData]);
@@ -526,6 +528,7 @@ export function MapExplorer({
           stepIndex={panel === 'steps' ? step : null}
           focusNodeId={activeStep?.nodeId}
           panelOpen={true}
+          signageMode={signageMode}
           onFullscreen={fullscreen}
         />
         {routing && (

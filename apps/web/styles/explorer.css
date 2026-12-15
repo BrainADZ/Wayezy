@@ -507,6 +507,10 @@ html.explorer-root body {
 .explorer-map-svg:active {
   cursor: grabbing;
 }
+.reference-kiosk.is-signage .map-experience * {
+  backdrop-filter: none;
+  transition: none;
+}
 .ground-floor-status {
   position: absolute;
   top: 20px;

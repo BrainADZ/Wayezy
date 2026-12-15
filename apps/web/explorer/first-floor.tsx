@@ -10,12 +10,14 @@ import './ground-directory.css';
 
 /** The same prepared directory presentation as Ground Floor, with First Floor source geometry. */
 export function FirstFloor({
+  signageMode = false,
   onStatus,
   places,
   selectedId,
   matchingIds,
   onSelect,
 }: {
+  signageMode?: boolean;
   onStatus: (status: GroundFloorStatus) => void;
   places: MapPlace[];
   selectedId?: string;
@@ -37,7 +39,9 @@ export function FirstFloor({
 
     async function load() {
       try {
-        const response = await fetch(prepared.url, { signal: controller.signal });
+        const response = await fetch(signageMode ? prepared.signageUrl : prepared.url, {
+          signal: controller.signal,
+        });
         if (!response.ok)
           throw new Error(`First Floor map could not be loaded (${response.status}).`);
         const raw = await response.text();
@@ -76,7 +80,7 @@ export function FirstFloor({
       container.replaceChildren();
       sourceRef.current = undefined;
     };
-  }, [onStatus]);
+  }, [onStatus, signageMode]);
 
   useEffect(() => {
     if (!sourceRef.current) return;
