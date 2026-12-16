@@ -282,11 +282,21 @@ function TenantEditor({
       f.kind === 'unit' &&
       directoryUnits.some((unit) => unit.floorId === f.floorId && unit.featureId === f.id),
   );
-  const floorNodes = data.nodes.filter(
-    (n) =>
-      n.floorId === tenant.floorId &&
-      (n.type === 'tenant' || n.type === 'poi' || n.type === 'corridor'),
-  );
+  const entranceOptions = data.nodes
+    .filter(
+      (node) =>
+        node.floorId === tenant.floorId &&
+        (node.type === 'tenant' || node.type === 'poi' || node.type === 'corridor'),
+    )
+    .map((node) => {
+      const custom = /^(ground|first)-custom-node-/.test(node.id);
+      return {
+        value: node.id,
+        label: `${custom ? 'Custom · ' : ''}${node.label} · ${node.id}`,
+        custom,
+      };
+    })
+    .sort((a, b) => Number(b.custom) - Number(a.custom));
   const occupiedBy = (featureId: string) => {
     const unit = directoryUnits.find(
       (unit) => unit.floorId === tenant.floorId && unit.featureId === featureId,
@@ -905,12 +915,9 @@ function TenantEditor({
               label="Entrance node (route destination)"
               value={tenant.nodeId}
               onChange={(v) => set('nodeId', v)}
-              options={[
-                { value: '', label: 'Choose a node…' },
-                ...floorNodes.map((n) => ({ value: n.id, label: `${n.label} · ${n.id}` })),
-              ]}
+              options={[{ value: '', label: 'Choose a node…' }, ...entranceOptions]}
               error={errors.nodeId}
-              hint="Choose the confirmed entrance. Add and connect a node in Floors & Maps if needed."
+              hint="Custom nodes appear first. Match the node ID shown when you hover over the entrance in Floors & Maps."
             />
           </>
         ) : null}

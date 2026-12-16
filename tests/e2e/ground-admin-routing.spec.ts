@@ -26,6 +26,7 @@ test('COMMAND shows the architectural map, network tools and live Ground Floor c
   const customNode = page.locator('.cmd-ground-node[data-node-id^="ground-custom-node-"]');
   await expect(customNode).toHaveCount(1);
   const customId = await customNode.getAttribute('data-node-id');
+  expect(customId).toBeTruthy();
   await tools.getByRole('button', { name: 'Connect' }).click();
   await page.locator('.cmd-ground-node[data-node-id="ground-walk-65"]').click();
   await expect(page.locator('.cmd-ground-node[data-node-id="ground-walk-65"]')).toHaveAttribute(
@@ -93,5 +94,20 @@ test('COMMAND shows the architectural map, network tools and live Ground Floor c
     .getByRole('button', { name: 'Reopen', exact: true })
     .click();
   expect(await preview()).toEqual(before);
+
+  await page.goto('/command/tenants/ground-tenant-soulfoods');
+  const tenant = page.getByRole('dialog', { name: 'Soulfoods', exact: true });
+  await tenant.getByRole('tab', { name: 'Map location', exact: true }).click();
+  const entrance = tenant.getByLabel('Entrance node (route destination)', { exact: true });
+  await expect(entrance.locator('option').nth(1)).toHaveText(`Custom · Walkway · ${customId}`);
+  await entrance.selectOption(customId!);
+  await tenant.getByRole('button', { name: 'Save tenant', exact: true }).click();
+  await expect(tenant).not.toBeVisible();
+  await page.goto('/command/tenants/ground-tenant-soulfoods');
+  await tenant.getByRole('tab', { name: 'Map location', exact: true }).click();
+  await expect(entrance).toHaveValue(customId!);
+  await entrance.selectOption('ground-tenant-soulfoods');
+  await tenant.getByRole('button', { name: 'Save tenant', exact: true }).click();
+  await expect(tenant).not.toBeVisible();
   expect(errors).toEqual([]);
 });
